@@ -168,15 +168,14 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(ws.createdAt ? new Date(ws.createdAt) : null)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                     {(ws.status === 'VERIFIED' || ws.status === 'ACTIVE') ? (
-                      onDeregisterWorkspace ? (
                       <KebabMenu
                         workspaceInfo={ws}
                         businessCode={businessCode}
                         businessInfo={businessInfo}
+                        onResumeOnboarding={onResumeOnboarding}
                         onDeregisterWorkspace={onDeregisterWorkspace}
                         loading={loading}
                       />
-                      ) : null
                     ) : (
                       <KebabMenu
                         workspaceInfo={ws}

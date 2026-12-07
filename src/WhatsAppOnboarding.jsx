@@ -264,8 +264,6 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
       setOnboardingStatus(dataPayload);
       if (dataPayload.workspaces?.some(ws => ws.status === 'VERIFIED')) {
         fetchInitialStatus(); // Refresh list and set step to history
-      } else {
-        setSuccess('Status checked: Setup is still pending completion.');
       }
     } else {
       setError(responseData?.error || 'Failed to check status');
