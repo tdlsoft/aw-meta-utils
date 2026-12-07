@@ -13,6 +13,8 @@ const formatDate = (date) => {
   return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
 };
 
+const isActiveWorkspace = (status) => ['ACTIVE', 'VERIFIED'].includes(String(status || '').toUpperCase());
+
 const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboarding, onDeregisterWorkspace, loading }) => {
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
@@ -158,7 +160,7 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{`+${ws.metaPhoneNo?.code || ''} ${ws.metaPhoneNo?.phoneNo || ''}`}</td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      ws.status === 'VERIFIED' || ws.status === 'ACTIVE'
+                      isActiveWorkspace(ws.status)
                         ? 'bg-green-100 text-green-800'
                         : 'bg-orange-100 text-orange-800'
                     }`}>
@@ -167,7 +169,7 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(ws.createdAt ? new Date(ws.createdAt) : null)}</td>
                   <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    {(ws.status === 'VERIFIED' || ws.status === 'ACTIVE') ? (
+                    {isActiveWorkspace(ws.status) ? (
                       <KebabMenu
                         workspaceInfo={ws}
                         businessCode={businessCode}
