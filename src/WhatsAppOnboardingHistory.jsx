@@ -13,6 +13,8 @@ const formatDate = (date) => {
   return `${pad(date.getDate())}-${pad(date.getMonth() + 1)}-${date.getFullYear()}`;
 };
 
+const isActiveWorkspace = (status) => ['ACTIVE', 'VERIFIED'].includes(String(status || '').toUpperCase());
+
 const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboarding, onDeregisterWorkspace, loading }) => {
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
@@ -152,43 +154,38 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {currentItems.length > 0 ? (
-              currentItems.map((ws, idx) => (
-                <tr key={ws.uuid || ws.workspaceId || idx} className="hover:bg-gray-50">
-                  <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{ws.name}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{`+${ws.metaPhoneNo?.code || ''} ${ws.metaPhoneNo?.phoneNo || ''}`}</td>
-                  <td className="px-6 py-4 whitespace-nowrap">
-                    <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
-                      ws.status === 'VERIFIED' || ws.status === 'ACTIVE'
-                        ? 'bg-green-100 text-green-800'
-                        : 'bg-orange-100 text-orange-800'
-                    }`}>
-                      {ws.status}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(ws.createdAt ? new Date(ws.createdAt) : null)}</td>
-                  <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                    {(ws.status === 'VERIFIED' || ws.status === 'ACTIVE') ? (
-                      onDeregisterWorkspace ? (
+              currentItems.map((ws, idx) => {
+                const status = String(ws.status || '').toUpperCase();
+                const canDeregister = isActiveWorkspace(status);
+                const canResume = status !== 'VERIFIED';
+
+                return (
+                  <tr key={ws.uuid || ws.workspaceId || idx} className="hover:bg-gray-50">
+                    <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{ws.name}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{`+${ws.metaPhoneNo?.code || ''} ${ws.metaPhoneNo?.phoneNo || ''}`}</td>
+                    <td className="px-6 py-4 whitespace-nowrap">
+                      <span className={`px-2 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${
+                        isActiveWorkspace(ws.status)
+                          ? 'bg-green-100 text-green-800'
+                          : 'bg-orange-100 text-orange-800'
+                      }`}>
+                        {ws.status}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-600">{formatDate(ws.createdAt ? new Date(ws.createdAt) : null)}</td>
+                    <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                       <KebabMenu
                         workspaceInfo={ws}
                         businessCode={businessCode}
                         businessInfo={businessInfo}
-                        onDeregisterWorkspace={onDeregisterWorkspace}
+                        onResumeOnboarding={canResume ? onResumeOnboarding : undefined}
+                        onDeregisterWorkspace={canDeregister ? onDeregisterWorkspace : undefined}
                         loading={loading}
                       />
-                      ) : null
-                    ) : (
-                      <KebabMenu
-                        workspaceInfo={ws}
-                        businessCode={businessCode}
-                        businessInfo={businessInfo}
-                        onResumeOnboarding={onResumeOnboarding}
-                        loading={loading}
-                      />
-                    )}
-                  </td>
-                </tr>
-              ))
+                    </td>
+                  </tr>
+                );
+              })
             ) : (
               <tr>
                 <td colSpan="5" className="px-6 py-8 text-center text-sm text-gray-500">
