@@ -21,7 +21,7 @@ const TIMEZONES = [
  * 3. Onboarding History (Workspace List)
  * Logic and state orchestration for the WhatsApp onboarding flow.
  */
-export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBilling, onTriggerOnboardingFlow, getOnboardingStatus, onUnsubscribeWorkspace }) => {
+export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBilling, onTriggerOnboardingFlow, getOnboardingStatus, onUnsubscribeWorkspace, onReactivateWorkspaceBilling }) => {
   // Start with a loading state to check for existing workspaces
   const [currentStep, setCurrentStep] = useState('loading');
   const [formData, setFormData] = useState({
@@ -83,6 +83,7 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
         console.log('Tenant onboarding started:', businessCode);
         setSuccess(`Tenant onboarding started: ${businessCode}`);
       },
+      onReactivateWorkspaceBilling,
       onError: (err) => {
         console.error('Error in onboarding flow:', err);
         setError(err);
@@ -95,7 +96,7 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
     });
 
     fetchInitialStatus();
-  }, [getOnboardingStatus, fetchInitialStatus]);
+  }, [businessCode, fetchInitialStatus, getOnboardingStatus, isSelfManagedBilling, onReactivateWorkspaceBilling]);
 
   // Clear alerts whenever the active view changes
   React.useEffect(() => {
@@ -326,6 +327,34 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
     }
   };
 
+  const handleReactivateWorkspaceBilling = async (workspaceInfo) => {
+    if (!onReactivateWorkspaceBilling || !workspaceInfo?.uuid) return;
+    if (!window.confirm(`Reactivate AiSensy billing for "${workspaceInfo.name}"? The workspace will remain deregistered in this app.`)) {
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    setSuccess(null);
+
+    try {
+      const result = await sdkRef.current.reactivateWorkspaceBilling({
+        businessCode,
+        workspaceUuid: workspaceInfo.uuid,
+      });
+      if (result?.cancelled) return;
+      if (result?.success === false || result?.error) {
+        throw new Error(result?.error || 'Failed to reactivate workspace billing');
+      }
+
+      setSuccess(`AiSensy billing was reactivated for ${workspaceInfo.name}. The workspace remains deregistered in this app.`);
+    } catch (err) {
+      setError(err.message || 'Failed to reactivate workspace billing');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   /**
    * Reset Flow
    */
@@ -385,6 +414,7 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
           onCheckStatus={handleCheckStatus}
           onResumeOnboarding={handleResumeOnboarding}
           onDeregisterWorkspace={onUnsubscribeWorkspace ? handleDeregisterWorkspace : undefined}
+          onReactivateWorkspaceBilling={!isSelfManagedBilling && onReactivateWorkspaceBilling ? handleReactivateWorkspaceBilling : undefined}
           loading={loading}
         />
       ) : (

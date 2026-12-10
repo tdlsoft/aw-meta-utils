@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { MoreVertical, RefreshCw } from 'lucide-react';
+import { MoreVertical, RefreshCw, RotateCcw } from 'lucide-react';
 
 const formatDateTime = (date) => {
   if (!date) return '—';
@@ -15,7 +15,7 @@ const formatDate = (date) => {
 
 const isActiveWorkspace = (status) => ['ACTIVE', 'VERIFIED'].includes(String(status || '').toUpperCase());
 
-const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboarding, onDeregisterWorkspace, loading }) => {
+const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboarding, onDeregisterWorkspace, onReactivateWorkspaceBilling, loading }) => {
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const triggerRef = useRef(null);
@@ -81,13 +81,25 @@ const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboardi
               {loading ? 'Processing…' : 'Deregister'}
             </button>
           )}
+          {onReactivateWorkspaceBilling && (
+            <button
+              onClick={() => { onReactivateWorkspaceBilling(workspaceInfo); setOpen(false); }}
+              disabled={loading}
+              className="w-full text-center px-4 py-2 text-sm text-green-700 hover:bg-green-50 disabled:opacity-50 transition-colors"
+            >
+              <span className="inline-flex items-center gap-2">
+                <RotateCcw className="w-3.5 h-3.5" />
+                {loading ? 'Processing…' : 'Reactivate Billing'}
+              </span>
+            </button>
+          )}
         </div>
       )}
     </>
   );
 };
 
-const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckStatus, onResumeOnboarding, onDeregisterWorkspace, loading }) => {
+const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckStatus, onResumeOnboarding, onDeregisterWorkspace, onReactivateWorkspaceBilling, loading }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [lastRefreshed, setLastRefreshed] = useState(() => new Date());
 
@@ -158,6 +170,7 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                 const status = String(ws.status || '').toUpperCase();
                 const canDeregister = isActiveWorkspace(status);
                 const canResume = status !== 'VERIFIED';
+                const canReactivateBilling = status === 'DEREGISTERED';
 
                 return (
                   <tr key={ws.uuid || ws.workspaceId || idx} className="hover:bg-gray-50">
@@ -180,6 +193,7 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                         businessInfo={businessInfo}
                         onResumeOnboarding={canResume ? onResumeOnboarding : undefined}
                         onDeregisterWorkspace={canDeregister ? onDeregisterWorkspace : undefined}
+                        onReactivateWorkspaceBilling={canReactivateBilling ? onReactivateWorkspaceBilling : undefined}
                         loading={loading}
                       />
                     </td>

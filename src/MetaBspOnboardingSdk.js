@@ -8,6 +8,8 @@
  * @property {() => void | Promise<void>} [onTenantOnboardingStarted]
  * @property {(params: { businessCode: string, workspaceUuid: string }) => Promise<*>} [onUnregisterDepartment]
  *   Performs department deregistration through the host app's authenticated API client.
+ * @property {(params: { businessCode: string, workspaceUuid: string }) => Promise<*>} [onReactivateWorkspaceBilling]
+ *   Reactivates AiSensy billing through the host app's authenticated API client.
  * @property {(error: Error) => void} [onError]
  * @property {() => void} [onCancel]
  */
@@ -19,6 +21,7 @@ export class MetaBspOnboardingSdk {
   constructor(handlers = {}) {
     this.onTenantOnboardingStarted = handlers.onTenantOnboardingStarted ?? (() => {});
     this._onUnregisterDepartment = handlers.onUnregisterDepartment;
+    this._onReactivateWorkspaceBilling = handlers.onReactivateWorkspaceBilling;
     this._onError = handlers.onError ?? ((err) => console.error('[whatsapp-registration]', err));
     this._onCancel = handlers.onCancel ?? (() => {});
   }
@@ -44,6 +47,36 @@ export class MetaBspOnboardingSdk {
 
     try {
       return await this._onUnregisterDepartment({ businessCode, workspaceUuid });
+    } catch (error) {
+      this._onError(error);
+      throw error;
+    }
+  }
+
+  /**
+   * Delegate project billing reactivation to the host app's authenticated API client.
+   * @param {{ businessCode: string, workspaceUuid: string }} params
+   * @returns {Promise<*>}
+   */
+  async reactivateWorkspaceBilling(params = {}) {
+    const { businessCode, workspaceUuid } = params || {};
+    if (!businessCode || !workspaceUuid) {
+      const error = new Error('reactivateWorkspaceBilling() requires { businessCode, workspaceUuid }');
+      this._onError(error);
+      throw error;
+    }
+
+    if (typeof this._onReactivateWorkspaceBilling !== 'function') {
+      const error = new Error('onReactivateWorkspaceBilling handler is required to reactivate project billing');
+      this._onError(error);
+      throw error;
+    }
+
+    try {
+      return await this._onReactivateWorkspaceBilling({
+        businessCode,
+        workspaceUuid,
+      });
     } catch (error) {
       this._onError(error);
       throw error;
