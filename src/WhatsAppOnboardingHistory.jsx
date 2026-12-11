@@ -15,7 +15,7 @@ const formatDate = (date) => {
 
 const isActiveWorkspace = (status) => ['ACTIVE', 'VERIFIED'].includes(String(status || '').toUpperCase());
 
-const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboarding, onDeregisterWorkspace, onReactivateWorkspaceBilling, loading }) => {
+const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboarding, onDeregisterWorkspace, onReactivateWorkspace, loading }) => {
   const [open, setOpen] = useState(false);
   const [menuPos, setMenuPos] = useState({ top: 0, left: 0 });
   const triggerRef = useRef(null);
@@ -81,15 +81,15 @@ const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboardi
               {loading ? 'Processing…' : 'Deregister'}
             </button>
           )}
-          {onReactivateWorkspaceBilling && (
+          {onReactivateWorkspace && (
             <button
-              onClick={() => { onReactivateWorkspaceBilling(workspaceInfo); setOpen(false); }}
+              onClick={() => { onReactivateWorkspace(workspaceInfo); setOpen(false); }}
               disabled={loading}
               className="w-full text-center px-4 py-2 text-sm text-green-700 hover:bg-green-50 disabled:opacity-50 transition-colors"
             >
               <span className="inline-flex items-center gap-2">
                 <RotateCcw className="w-3.5 h-3.5" />
-                {loading ? 'Processing…' : 'Reactivate Billing'}
+                {loading ? 'Processing…' : 'Reactivate'}
               </span>
             </button>
           )}
@@ -99,7 +99,7 @@ const KebabMenu = ({ businessCode, businessInfo, workspaceInfo, onResumeOnboardi
   );
 };
 
-const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckStatus, onResumeOnboarding, onDeregisterWorkspace, onReactivateWorkspaceBilling, loading }) => {
+const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckStatus, onResumeOnboarding, onDeregisterWorkspace, onReactivateWorkspace, loading }) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [lastRefreshed, setLastRefreshed] = useState(() => new Date());
 
@@ -168,9 +168,9 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
             {currentItems.length > 0 ? (
               currentItems.map((ws, idx) => {
                 const status = String(ws.status || '').toUpperCase();
-                const canDeregister = isActiveWorkspace(status);
-                const canResume = status !== 'VERIFIED';
-                const canReactivateBilling = status === 'DEREGISTERED';
+                const canDeregister = status === 'VERIFIED';
+                const canResume = ['PENDING', 'ACTIVE'].includes(status);
+                const canReactivate = status === 'DEREGISTERED';
 
                 return (
                   <tr key={ws.uuid || ws.workspaceId || idx} className="hover:bg-gray-50">
@@ -193,7 +193,7 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                         businessInfo={businessInfo}
                         onResumeOnboarding={canResume ? onResumeOnboarding : undefined}
                         onDeregisterWorkspace={canDeregister ? onDeregisterWorkspace : undefined}
-                        onReactivateWorkspaceBilling={canReactivateBilling ? onReactivateWorkspaceBilling : undefined}
+                        onReactivateWorkspace={canReactivate ? onReactivateWorkspace : undefined}
                         loading={loading}
                       />
                     </td>
