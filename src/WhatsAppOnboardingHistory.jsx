@@ -170,7 +170,7 @@ const WhatsAppOnboardingHistory = ({ onboardingStatus, onConfigureNew, onCheckSt
                 const status = String(ws.status || '').toUpperCase();
                 const canDeregister = status === 'VERIFIED';
                 const canResume = ['PENDING', 'ACTIVE'].includes(status);
-                const canReactivate = status === 'DEREGISTERED';
+                const canReactivate = ['DEREGISTERED', 'STOPPED'].includes(status);
 
                 return (
                   <tr key={ws.uuid || ws.workspaceId || idx} className="hover:bg-gray-50">
