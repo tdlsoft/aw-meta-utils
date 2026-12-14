@@ -329,7 +329,7 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
 
   const handleReactivateWorkspace = async (workspaceInfo) => {
     if (!onReactivateWorkspace || !workspaceInfo?.uuid) return;
-    if (!window.confirm(`Reactivate AiSensy billing for "${workspaceInfo.name}"? The workspace will remain deregistered in this app.`)) {
+    if (!window.confirm(`Reactivate AiSensy billing for "${workspaceInfo.name}"?`)) {
       return;
     }
 
@@ -347,7 +347,8 @@ export const WhatsAppOnboarding = ({ businessCode, businessInfo, isSelfManagedBi
         throw new Error(result?.error || 'Failed to reactivate workspace billing');
       }
 
-      setSuccess(`AiSensy billing was reactivated for ${workspaceInfo.name}. The workspace remains deregistered in this app.`);
+      await fetchInitialStatus();
+      setSuccess(`Billing and messaging reactivated for ${workspaceInfo.name}.`);
     } catch (err) {
       setError(err.message || 'Failed to reactivate workspace billing');
     } finally {
