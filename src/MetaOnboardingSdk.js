@@ -1,5 +1,4 @@
 import { loadFacebookSDK } from './loader';
-import CryptoJS from 'crypto-js';
 
 const FB_API_VERSION = 'v21.0';
 
